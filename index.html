@@ -328,23 +328,9 @@
         .pay-success-title { font-family: var(--font-display); font-size: 25px; font-weight: 800; color: #FFFFFF; margin-bottom: 6px; }
         .pay-success-sum { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
         .pay-success-sub { font-size: 15px; color: var(--text-secondary); margin-bottom: 28px; }
-
-        .balance-toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-            background: rgba(28, 28, 30, 0.96); backdrop-filter: blur(16px); border: 1px solid rgba(48, 209, 88, 0.45);
-            color: #FFFFFF; padding: 12px 18px; border-radius: 18px; font-size: 14px; font-weight: 700;
-            display: flex; align-items: center; gap: 10px; z-index: 120; opacity: 0; pointer-events: none;
-            transition: transform 0.38s var(--ease-spring), opacity 0.28s ease;
-        }
-        .balance-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     </style>
 </head>
 <body>
-
-<div class="balance-toast" id="balanceToast">
-    <span style="color:var(--green);">●</span>
-    <span id="balanceToastText">Оплачено 46 ₽</span>
-</div>
 
 <div class="app-shell">
     <div class="screen active" id="homeScreen">
@@ -354,7 +340,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <span>Поиск</span>
             </div>
-            <div class="gift-btn locked">
+            <div class="gift-btn btn-anim interactive" id="btnGiftRefresh" aria-label="Обновить баланс и платежи">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18A3 3 0 0 0 15 3a2.99 2.99 0 0 0-3 2.35A2.99 2.99 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2zm6 0a1 1 0 0 1 0 2h-1V6a1 1 0 0 1 1-1zM3 14v5a2 2 0 0 0 2 2h6v-7H3zm10 7h6a2 2 0 0 0 2-2v-5h-8v7z"/></svg>
             </div>
         </div>
@@ -638,7 +624,6 @@
     let activeFareOp = null;
     let usedPersonKeys = new Set();
     let storageKey = 'tbank_state_default';
-    let lastVisitRefreshAt = 0;
 
     let qrStream = null;
     let qrRafId = null;
@@ -801,17 +786,17 @@
         renderHistory();
     }
 
-    function refreshHistoryOnVisit(force = false) {
-        const now = Date.now();
-        if (!force && now - lastVisitRefreshAt < 400) return;
-        lastVisitRefreshAt = now;
-
+    function refreshBalanceAndPayments() {
+        const prev = currentBalanceNum;
         const monthsGen = ['январе','феврале','марте','апреле','мае','июне','июля','августе','сентябре','октябре','ноябре','декабре'];
         currentMonthLabel = monthsGen[new Date().getMonth()];
-        const customPayments = operationsData.filter(op => op.isCustomPayment);
-        operationsData = [...customPayments, ...generateOperations()];
+        currentBalanceNum = randInt(300, 4000);
+        currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
+        operationsData = generateOperations();
+        activeFareOp = null;
         saveState();
         applyStateToUI();
+        animateBalanceDeduct(prev, currentBalanceNum);
     }
 
     function initAppState() {
@@ -828,14 +813,14 @@
                     currentBalanceNum = typeof s.balance === 'number' ? s.balance : frozen.balance;
                     currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : frozen.cashback;
                     operationsData = Array.isArray(s.operations) ? s.operations : (frozen.operations || []);
-                    refreshHistoryOnVisit(true);
+                    applyStateToUI();
                     return;
                 }
             } catch (e) {}
             currentBalanceNum = frozen.balance;
             currentCashbackNum = frozen.cashback;
             operationsData = frozen.operations || [];
-            refreshHistoryOnVisit(true);
+            applyStateToUI();
             return;
         }
 
@@ -846,8 +831,10 @@
                 currentBalanceNum = typeof s.balance === 'number' ? s.balance : randInt(300, 4000);
                 currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : 0;
                 operationsData = Array.isArray(s.operations) ? s.operations : [];
-                refreshHistoryOnVisit(true);
-                return;
+                if (operationsData.length > 0) {
+                    applyStateToUI();
+                    return;
+                }
             }
         } catch (e) {}
 
@@ -1087,13 +1074,6 @@
         } catch (e) { torchEnabled = false; }
     }
 
-    function showToast(text) {
-        const t = document.getElementById('balanceToast');
-        document.getElementById('balanceToastText').textContent = text;
-        t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2500);
-    }
-
     function animateBalanceDeduct(fromVal, toVal) {
         const el = document.getElementById('mainBalance');
         el.classList.add('balance-deduct');
@@ -1137,12 +1117,10 @@
 
             applyStateToUI();
             animateBalanceDeduct(prev, currentBalanceNum);
-            showToast('Оплачено 46 ₽');
         }, 620);
     }
 
     function switchToOperationsScreen() {
-        refreshHistoryOnVisit(true);
         document.getElementById('homeScreen').classList.remove('active');
         document.getElementById('opsScreen').classList.add('active');
         document.getElementById('tabHome').classList.remove('active');
@@ -1156,6 +1134,7 @@
         document.getElementById('tabHome').classList.add('active');
     }
 
+    bindMobileTap(document.getElementById('btnGiftRefresh'), refreshBalanceAndPayments);
     bindMobileTap(document.getElementById('btnOpenOperations'), switchToOperationsScreen);
     bindMobileTap(document.getElementById('tabHome'), switchToHomeScreen);
     bindMobileTap(document.getElementById('tabOps'), switchToOperationsScreen);
@@ -1172,18 +1151,6 @@
     bindMobileTap(document.getElementById('btnConfirmSbpPay'), confirmSbpPayment);
     bindMobileTap(document.getElementById('btnDoneSbpPay'), closeSbpPayScreen);
     bindInertButtonAnimations();
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-            refreshHistoryOnVisit();
-        }
-    });
-    window.addEventListener('pageshow', () => {
-        refreshHistoryOnVisit();
-    });
-    window.addEventListener('focus', () => {
-        refreshHistoryOnVisit();
-    });
 
     initAppState();
 </script>
