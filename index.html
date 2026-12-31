@@ -638,6 +638,7 @@
     let activeFareOp = null;
     let usedPersonKeys = new Set();
     let storageKey = 'tbank_state_default';
+    let lastVisitRefreshAt = 0;
 
     let qrStream = null;
     let qrRafId = null;
@@ -800,7 +801,11 @@
         renderHistory();
     }
 
-    function refreshHistoryOnVisit() {
+    function refreshHistoryOnVisit(force = false) {
+        const now = Date.now();
+        if (!force && now - lastVisitRefreshAt < 400) return;
+        lastVisitRefreshAt = now;
+
         const monthsGen = ['январе','феврале','марте','апреле','мае','июне','июля','августе','сентябре','октябре','ноябре','декабре'];
         currentMonthLabel = monthsGen[new Date().getMonth()];
         const customPayments = operationsData.filter(op => op.isCustomPayment);
@@ -823,14 +828,14 @@
                     currentBalanceNum = typeof s.balance === 'number' ? s.balance : frozen.balance;
                     currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : frozen.cashback;
                     operationsData = Array.isArray(s.operations) ? s.operations : (frozen.operations || []);
-                    refreshHistoryOnVisit();
+                    refreshHistoryOnVisit(true);
                     return;
                 }
             } catch (e) {}
             currentBalanceNum = frozen.balance;
             currentCashbackNum = frozen.cashback;
             operationsData = frozen.operations || [];
-            refreshHistoryOnVisit();
+            refreshHistoryOnVisit(true);
             return;
         }
 
@@ -841,7 +846,7 @@
                 currentBalanceNum = typeof s.balance === 'number' ? s.balance : randInt(300, 4000);
                 currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : 0;
                 operationsData = Array.isArray(s.operations) ? s.operations : [];
-                refreshHistoryOnVisit();
+                refreshHistoryOnVisit(true);
                 return;
             }
         } catch (e) {}
@@ -1137,6 +1142,7 @@
     }
 
     function switchToOperationsScreen() {
+        refreshHistoryOnVisit(true);
         document.getElementById('homeScreen').classList.remove('active');
         document.getElementById('opsScreen').classList.add('active');
         document.getElementById('tabHome').classList.remove('active');
@@ -1171,6 +1177,12 @@
         if (document.visibilityState === 'visible') {
             refreshHistoryOnVisit();
         }
+    });
+    window.addEventListener('pageshow', () => {
+        refreshHistoryOnVisit();
+    });
+    window.addEventListener('focus', () => {
+        refreshHistoryOnVisit();
     });
 
     initAppState();
