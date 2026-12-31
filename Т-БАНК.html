@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Т-Банк</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #000000;
+            --surface-1: #161618;
+            --surface-2: #232326;
+            --surface-3: #323236;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --blue: #428BF9;
+            --yellow: #FFDD2D;
+            --green: #30D158;
+            --red: #FF453A;
+            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-ui);
+            -webkit-tap-highlight-color: rgba(255, 255, 255, 0.06);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            touch-action: manipulation;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--bg-black);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 98px;
+            overflow-x: hidden;
+        }
+
+        .locked { pointer-events: none; cursor: default; }
+        .interactive { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+
+        .font-display { font-family: var(--font-display); }
+        .font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .tabular { font-variant-numeric: tabular-nums; }
+
+        .btn-anim {
+            transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, box-shadow 0.24s var(--ease-out), border-color 0.2s ease, filter 0.2s ease;
+            will-change: transform;
+        }
+        .btn-anim:hover { transform: translateY(-1.5px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+        .btn-anim:active, .btn-anim.is-pressed { transform: scale(0.93); filter: brightness(1.06); }
+        .q-btn.btn-anim:hover { transform: translateY(-2px); box-shadow: none; }
+        .q-btn.btn-anim:hover .q-circle { background: #222226; border-color: var(--border-strong); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5); }
+        .q-btn.btn-anim:active .q-circle, .q-btn.btn-anim.is-pressed .q-circle { transform: scale(0.89); background: #2D2D32; }
+        .q-btn .q-circle { transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease; }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: screenReveal 0.34s var(--ease-out) both; }
+        @keyframes screenReveal {
+            0% { opacity: 0; transform: translateY(10px) scale(0.992); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .top-bar {
+            display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+            position: sticky; top: 0; z-index: 20; border-bottom: 0.5px solid var(--border-subtle);
+        }
+        .avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); font-family: var(--font-display); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 0.5px solid var(--border-subtle); }
+        .search-input-box { flex: 1; height: 36px; background: var(--surface-1); border-radius: 18px; display: flex; align-items: center; padding: 0 14px; gap: 8px; color: var(--text-secondary); font-size: 15px; border: 0.5px solid var(--border-subtle); }
+        .gift-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(157, 123, 255, 0.16); color: #B49BFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 0.5px solid rgba(157, 123, 255, 0.25); }
+
+        .pager-dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 22px; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--surface-3); transition: all 0.28s var(--ease-out); }
+        .dot.active { background: #A1A1A6; width: 16px; border-radius: 4px; }
+
+        .balance-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; animation: heroEnter 0.48s var(--ease-out) both; }
+        @keyframes heroEnter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .crown-pill { background: var(--surface-2); border-radius: 14px; padding: 5px 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 10px; border: 0.5px solid var(--border-subtle); }
+        .main-balance { font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -1.1px; line-height: 1.08; margin-bottom: 24px; font-variant-numeric: tabular-nums; transition: transform 0.36s var(--ease-spring), color 0.3s ease; }
+        .main-balance.balance-deduct { transform: scale(0.93); color: #FF6961; }
+        .card-preview-wrapper { width: 228px; height: 112px; position: relative; margin: 0 auto; }
+        .black-card-visual {
+            width: 100%; height: 138px; border-radius: 18px;
+            background: linear-gradient(145deg, #2C2C30 0%, #151518 55%, #0C0C0E 100%);
+            border: 1px solid var(--border-strong); position: relative; overflow: hidden;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+            animation: cardFloat 5.5s ease-in-out infinite;
+        }
+        @keyframes cardFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+        .black-card-visual::before {
+            content: ''; position: absolute; top: -18px; left: 36%; width: 144px; height: 164px;
+            border-radius: 36px; border: 3px solid rgba(255, 255, 255, 0.34); transform: rotate(-28deg);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 65%);
+        }
+        .black-card-visual::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.08) 50%, transparent 65%);
+            animation: cardSheen 6s ease-in-out infinite;
+        }
+        @keyframes cardSheen { 0%, 72%, 100% { transform: translateX(-110%); } 86% { transform: translateX(110%); } }
+
+        .actions-shelf { background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, #000000 35%); margin-top: -14px; position: relative; z-index: 5; padding: 14px 12px 18px; }
+        .quick-row { display: flex; justify-content: space-between; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 4px 4px; }
+        .quick-row::-webkit-scrollbar { display: none; }
+        .q-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 76px; }
+        .q-circle { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-1); display: flex; align-items: center; justify-content: center; color: var(--text-primary); border: 0.5px solid var(--border-subtle); }
+        .q-circle.self-avatar { background: linear-gradient(135deg, #344966 0%, #1F2B3D 100%); font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+        .q-label { font-size: 12px; font-weight: 500; color: #E5E5EA; white-space: nowrap; }
+
+        .widgets-stack { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+        .dark-card { background: var(--surface-1); border-radius: 22px; padding: 18px; border: 0.5px solid var(--border-subtle); transition: transform 0.24s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease; }
+        .dark-card.interactive:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+        .dark-card.interactive:active { transform: scale(0.982); background: #222226; }
+        .ops-widget { display: flex; justify-content: space-between; align-items: center; }
+        .widget-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.25px; }
+        .widget-sub { font-size: 14px; color: #C7C7CC; font-variant-numeric: tabular-nums; }
+        .mini-bars { display: flex; align-items: flex-end; gap: 6px; height: 52px; }
+        .m-bar { width: 24px; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; transition: transform 0.3s var(--ease-spring); }
+        .dark-card:hover .m-bar { transform: translateY(-3px); }
+        .m-bar.orange { height: 28px; background: rgba(255,159,10,0.18); color: #FF9F0A; }
+        .m-bar.cyan { height: 38px; background: rgba(50,173,230,0.18); color: #32ADE6; }
+        .m-bar.purple { height: 52px; background: rgba(191,90,242,0.22); color: #BF5AF2; }
+        .cashback-widget { display: flex; justify-content: space-between; align-items: center; }
+        .red-badge { background: var(--red); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+        .partner-logos { display: flex; gap: 6px; }
+        .p-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; }
+        .savings-widget { display: flex; align-items: center; gap: 14px; }
+        .savings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; color: #FFFFFF; flex-shrink: 0; }
+
+        .ops-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; position: sticky; top: 0; background: rgba(0,0,0,0.86); backdrop-filter: blur(20px); z-index: 20; border-bottom: 0.5px solid var(--border-subtle); }
+        .ops-header-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+        .icon-btn-blue { color: var(--blue); display: flex; align-items: center; justify-content: center; padding: 4px; }
+        .filter-row { display: flex; gap: 8px; padding: 10px 16px 14px; overflow-x: auto; scrollbar-width: none; }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .chip { padding: 7px 14px; border-radius: 18px; font-size: 14px; font-weight: 600; background: var(--surface-2); color: #FFFFFF; border: 0.5px solid var(--border-subtle); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+        .chip.blue { background: var(--blue); border-color: transparent; }
+
+        .stats-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 26px; }
+        .stats-left-col { display: flex; flex-direction: column; gap: 10px; }
+        .stat-box { background: var(--surface-2); border-radius: 18px; padding: 14px 16px; border: 0.5px solid var(--border-subtle); }
+        .stat-val { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+        .stat-lbl { font-size: 13px; color: var(--text-secondary); }
+        .analytics-box { background: var(--surface-2); border-radius: 18px; padding: 14px 16px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; border: 0.5px solid var(--border-subtle); }
+        .analytics-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+        .analytics-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.25; }
+        .coins-graphic { position: absolute; right: -6px; bottom: -8px; display: flex; align-items: flex-end; }
+        .coin-silver { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #D1D1D6 0%, #8E8E93 100%); border: 3px solid #636366; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 24px; font-weight: 800; color: #2C2C2E; }
+        .coin-arrow { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; background: var(--yellow); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #000000; }
+
+        .history-days { padding: 0 16px; display: flex; flex-direction: column; gap: 30px; }
+        .day-block { animation: rowReveal 0.36s var(--ease-out) both; }
+        @keyframes rowReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .day-block-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+        .day-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+        .day-sum { font-size: 15px; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .ops-list { display: flex; flex-direction: column; gap: 20px; }
+        .op-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 0 -10px; border-radius: 16px; transition: background-color 0.18s ease, transform 0.2s var(--ease-spring); }
+        .op-row.interactive:hover { background: rgba(255, 255, 255, 0.04); }
+        .op-row.interactive:active { transform: scale(0.982); background: rgba(255, 255, 255, 0.09); }
+        .op-left { display: flex; align-items: center; gap: 14px; }
+        .op-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; flex-shrink: 0; border: 0.5px solid var(--border-subtle); }
+        .op-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+        .op-cat { font-size: 13px; color: var(--text-secondary); }
+        .op-right { text-align: right; }
+        .op-price { font-size: 16px; font-weight: 600; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+        .op-price.plus { color: var(--green); }
+        .op-card-name { font-size: 13px; color: var(--text-secondary); }
+
+        .tab-bar {
+            position: fixed; bottom: 0; width: 100%; max-width: 430px;
+            background: rgba(20, 20, 23, 0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border-top: 0.5px solid var(--border-strong); display: flex; justify-content: space-around; padding: 8px 0 18px; z-index: 30;
+        }
+        .tab-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--text-secondary); position: relative; width: 64px; min-height: 44px; justify-content: center; transition: transform 0.22s var(--ease-spring), color 0.2s ease; }
+        .tab-item.interactive:active { transform: scale(0.88); }
+        .tab-item.active { color: var(--blue); }
+        .tab-badge { position: absolute; top: -1px; right: 12px; background: var(--red); color: #FFFFFF; font-family: var(--font-mono); font-size: 10px; font-weight: 700; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .modal-bg { position: fixed; inset: 0; background: #000000; display: none; z-index: 60; }
+        .modal-bg.open { display: block; animation: modalIn 0.28s var(--ease-out) both; }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-card { width: 100%; height: 100vh; max-width: 430px; margin: 0 auto; overflow-y: auto; background: #000000; padding: 16px 16px 40px; }
+        .detail-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .detail-back { color: var(--blue); padding: 8px; margin: -8px; display: flex; align-items: center; }
+        .detail-dt-label { font-size: 15px; font-weight: 600; }
+        .detail-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
+        .detail-circle-icon { width: 72px; height: 72px; border-radius: 50%; background: #06C8A6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 0 12px 28px rgba(6, 200, 166, 0.24); }
+        .detail-merchant-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+        .detail-mcc-row { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+        .detail-mcc-pill { background: #1B1A14; border-radius: 16px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; border: 0.5px solid rgba(255,221,45,0.2); }
+        .detail-edit-pencil { width: 28px; height: 28px; border-radius: 50%; background: #122138; color: #428BF9; display: inline-flex; align-items: center; justify-content: center; }
+        .detail-amount-big { font-family: var(--font-display); font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .quick-op-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .q-op-card { background: #0C1628; border-radius: 16px; padding: 15px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--blue); border: 0.5px solid rgba(66,139,249,0.16); }
+        .info-tile { background: var(--surface-1); border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; border: 0.5px solid var(--border-subtle); }
+        .clarify-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .clarify-text { font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.25; }
+        .btn-yellow-pill { background: var(--yellow); color: #000000; border: none; border-radius: 14px; padding: 10px 16px; font-size: 14px; font-weight: 700; }
+        .account-tile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+        .spravka-link { background: #122138; color: var(--blue); border: 1px solid rgba(66,139,249,0.35); font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .account-tile-sub { display: flex; align-items: center; justify-content: space-between; }
+        .account-tile-left { display: flex; align-items: center; gap: 12px; }
+        .rub-blue-circle { width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #FFFFFF; font-family: var(--font-display); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+
+        .receipt-modal-bg { position: fixed; inset: 0; background: #000000; display: none; z-index: 9999; }
+        .receipt-modal-bg.open { display: block; animation: modalIn 0.25s var(--ease-out) both; }
+        .receipt-sheet { width: 100%; height: 100vh; max-width: 430px; margin: 0 auto; overflow-y: auto; background: #FFFFFF; display: flex; flex-direction: column; }
+        .receipt-top-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 13px 16px; background: #2C2C2E; position: sticky; top: 0; z-index: 10; border-bottom: 0.5px solid var(--border-strong); }
+        .receipt-close-btn { justify-self: start; background: transparent; color: var(--blue); font-size: 17px; border: none; padding: 6px 4px; cursor: pointer; }
+        .receipt-header-title { justify-self: center; font-family: var(--font-display); font-size: 17px; font-weight: 700; color: #FFFFFF; }
+        .receipt-generated-img { width: 100%; height: auto; display: block; }
+
+        .qr-modal-bg { position: fixed; inset: 0; background: #000000; display: none; justify-content: center; z-index: 80; }
+        .qr-modal-bg.open { display: flex; animation: fadeIn 0.26s var(--ease-out) both; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .qr-shell { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; background: #000000; display: flex; flex-direction: column; }
+        .qr-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+        .qr-overlay {
+            position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+            padding: 20px 20px 30px;
+            background: radial-gradient(circle at center, transparent 36%, rgba(0, 0, 0, 0.76) 100%);
+        }
+        .qr-top { display: flex; align-items: center; justify-content: flex-end; }
+        .qr-close-x { width: 40px; height: 40px; border-radius: 50%; background: rgba(28, 28, 30, 0.65); backdrop-filter: blur(10px); color: #FFFFFF; border: 0.5px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s var(--ease-spring); }
+        .qr-close-x:active { transform: scale(0.9); }
+
+        .qr-frame-wrap { display: flex; flex-direction: column; align-items: center; margin-top: -24px; }
+        .qr-frame { width: 268px; height: 268px; position: relative; }
+        .qr-corner { position: absolute; width: 44px; height: 44px; border: 3.5px solid #D1D1D6; transition: border-color 0.25s ease, transform 0.25s var(--ease-spring); }
+        .qr-modal-bg.detected .qr-corner { border-color: var(--green); transform: scale(1.04); }
+        .qr-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 22px; }
+        .qr-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 22px; }
+        .qr-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 22px; }
+        .qr-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 22px; }
+
+        .qr-laser {
+            position: absolute; left: 16px; right: 16px; height: 2px; border-radius: 2px;
+            background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+            box-shadow: 0 0 12px rgba(255, 221, 45, 0.7);
+            animation: qrScanLine 2.2s ease-in-out infinite;
+        }
+        @keyframes qrScanLine { 0% { top: 14px; opacity: 0.2; } 50% { top: 248px; opacity: 1; } 100% { top: 14px; opacity: 0.2; } }
+
+        .qr-controls-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 22px; margin-bottom: 18px; }
+        .qr-icon-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); color: #FFFFFF; border: 0.5px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s var(--ease-spring), background-color 0.2s ease; }
+        .qr-icon-btn.active { background: var(--yellow); color: #000000; }
+        .qr-icon-btn:active { transform: scale(0.9); }
+        .qr-shutter-btn { width: 78px; height: 78px; border-radius: 50%; border: 3.5px solid #FFFFFF; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s var(--ease-spring); }
+        .qr-shutter-inner { width: 62px; height: 62px; border-radius: 50%; background: #FFFFFF; transition: transform 0.18s var(--ease-spring); }
+        .qr-shutter-btn:active .qr-shutter-inner { transform: scale(0.84); }
+
+        .qr-handle { width: 42px; height: 4px; border-radius: 2px; background: #636366; margin: 0 auto 14px; }
+        .qr-nfc-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-bottom: 6px; }
+        .qr-nfc-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: #FFFFFF; line-height: 1.25; max-width: 240px; }
+        .qr-status { font-family: var(--font-mono); font-size: 11px; color: #A1A1A6; min-height: 16px; }
+
+        .sbp-modal-bg { position: fixed; inset: 0; background: #000000; display: none; justify-content: center; z-index: 95; }
+        .sbp-modal-bg.open { display: flex; animation: modalIn 0.28s var(--ease-out) both; }
+        .sbp-shell { width: 100%; max-width: 430px; height: 100vh; background: #000000; padding: 18px 18px 28px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .sbp-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 24px; }
+        .sbp-close-link { justify-self: start; background: transparent; border: none; color: var(--blue); font-size: 17px; font-weight: 500; cursor: pointer; padding: 4px 0; }
+        .sbp-logo-wrap { justify-self: center; display: flex; align-items: center; gap: 6px; }
+        .sbp-brand-text { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF; }
+
+        .sbp-merchant-row { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+        .sbp-merchant-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: #A1A1A6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 0.5px solid var(--border-subtle); }
+        .sbp-merchant-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
+        .sbp-merchant-more { font-size: 15px; color: var(--text-secondary); margin-top: 2px; display: inline-flex; align-items: center; gap: 3px; }
+        .sbp-amount { font-family: var(--font-display); font-size: 46px; font-weight: 800; letter-spacing: -1.4px; color: #FFFFFF; margin-bottom: 24px; font-variant-numeric: tabular-nums; }
+
+        .sbp-card { background: var(--surface-1); border-radius: 22px; padding: 18px; margin-bottom: 12px; border: 0.5px solid var(--border-subtle); }
+        .sbp-card-label { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: #FFFFFF; margin-bottom: 14px; }
+        .sbp-account-row { display: flex; align-items: center; gap: 14px; }
+        .sbp-rub-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--blue); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+        .sbp-account-balance { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+        .sbp-account-name { font-size: 15px; color: var(--text-secondary); margin-top: 2px; }
+
+        .sbp-cashback-row { background: var(--surface-1); border-radius: 20px; padding: 18px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border: 0.5px solid var(--border-subtle); }
+        .sbp-cashback-text { font-size: 17px; font-weight: 600; color: #FFFFFF; }
+        .sbp-q-badge { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-3); color: #AEAEB2; font-family: var(--font-mono); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+        .sbp-bottom-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .sbp-pay-btn { width: 100%; height: 56px; border: none; border-radius: 16px; background: var(--yellow); color: #000000; font-family: var(--font-display); font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s var(--ease-spring), filter 0.2s ease; }
+        .sbp-pay-btn:active { transform: scale(0.97); }
+        .sbp-pay-btn.is-loading { pointer-events: none; opacity: 0.92; }
+        .sbp-commission { font-size: 15px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; }
+
+        .pay-spinner { width: 22px; height: 22px; border: 3px solid rgba(0,0,0,0.2); border-top-color: #000000; border-radius: 50%; animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .sbp-success-overlay { position: absolute; inset: 0; background: #000000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; z-index: 10; }
+        .sbp-success-overlay.active { display: flex; animation: popIn 0.36s var(--ease-spring) both; }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.86); } 100% { opacity: 1; transform: scale(1); } }
+
+        .check-circle { width: 98px; height: 98px; border-radius: 50%; background: rgba(48,209,88,0.16); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        .check-svg { width: 64px; height: 64px; }
+        .check-svg circle { stroke: var(--green); stroke-width: 4; fill: none; stroke-dasharray: 166; stroke-dashoffset: 166; animation: drawCircle 0.52s var(--ease-out) forwards; }
+        .check-svg path { stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 48; stroke-dashoffset: 48; animation: drawCheck 0.36s 0.25s var(--ease-out) forwards; }
+        @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+        .pay-success-title { font-family: var(--font-display); font-size: 25px; font-weight: 800; color: #FFFFFF; margin-bottom: 6px; }
+        .pay-success-sum { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+        .pay-success-sub { font-size: 15px; color: var(--text-secondary); margin-bottom: 28px; }
+
+        .balance-toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: rgba(28, 28, 30, 0.96); backdrop-filter: blur(16px); border: 1px solid rgba(48, 209, 88, 0.45);
+            color: #FFFFFF; padding: 12px 18px; border-radius: 18px; font-size: 14px; font-weight: 700;
+            display: flex; align-items: center; gap: 10px; z-index: 120; opacity: 0; pointer-events: none;
+            transition: transform 0.38s var(--ease-spring), opacity 0.28s ease;
+        }
+        .balance-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="balance-toast" id="balanceToast">
+    <span style="color:var(--green);">●</span>
+    <span id="balanceToastText">Оплачено 46 ₽</span>
+</div>
+
+<div class="app-shell">
+    <div class="screen active" id="homeScreen">
+        <div class="top-bar">
+            <div class="avatar-circle locked">С</div>
+            <div class="search-input-box locked">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Поиск</span>
+            </div>
+            <div class="gift-btn locked">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.18A3 3 0 0 0 15 3a2.99 2.99 0 0 0-3 2.35A2.99 2.99 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2zm6 0a1 1 0 0 1 0 2h-1V6a1 1 0 0 1 1-1zM3 14v5a2 2 0 0 0 2 2h6v-7H3zm10 7h6a2 2 0 0 0 2-2v-5h-8v7z"/></svg>
+            </div>
+        </div>
+
+        <div class="pager-dots"><div class="dot active"></div><div class="dot"></div></div>
+
+        <div class="balance-hero">
+            <div class="crown-pill locked">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                <span class="font-mono" id="crownCashback">0 ₽</span>
+            </div>
+            <div class="main-balance" id="mainBalance">0 ₽</div>
+            <div class="card-preview-wrapper locked"><div class="black-card-visual"></div></div>
+        </div>
+
+        <div class="actions-shelf">
+            <div class="quick-row">
+                <div class="q-btn btn-anim" data-inert-btn="true">
+                    <div class="q-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div>
+                    <span class="q-label">Пополнить</span>
+                </div>
+                <div class="q-btn btn-anim interactive" id="btnScanQr">
+                    <div class="q-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></div>
+                    <span class="q-label">Сканировать</span>
+                </div>
+                <div class="q-btn btn-anim" data-inert-btn="true">
+                    <div class="q-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+                    <span class="q-label">Перевести</span>
+                </div>
+                <div class="q-btn btn-anim" data-inert-btn="true">
+                    <div class="q-circle self-avatar">СШ</div>
+                    <span class="q-label">Себе</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="widgets-stack">
+            <div class="dark-card ops-widget interactive" id="btnOpenOperations">
+                <div>
+                    <div class="widget-title">Операции</div>
+                    <div class="widget-sub" id="homeSpentText">Траты в декабре 0 ₽</div>
+                </div>
+                <div class="mini-bars">
+                    <div class="m-bar orange"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+                    <div class="m-bar cyan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+                    <div class="m-bar purple"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></div>
+                </div>
+            </div>
+            <div class="dark-card cashback-widget locked">
+                <div class="widget-title" style="margin-bottom:0;line-height:1.25;">Кэшбэк<br>и бонусы <span class="red-badge">1</span></div>
+                <div class="partner-logos">
+                    <div class="p-logo" style="background:linear-gradient(135deg,#FFDD2D 50%,#1C1C1E 50%);"></div>
+                    <div class="p-logo" style="background:#E60000;color:#FFFFFF;">М</div>
+                    <div class="p-logo" style="background:linear-gradient(135deg,#FF5C35,#A855F7,#3B82F6);color:#FFFFFF;">+</div>
+                </div>
+            </div>
+            <div class="dark-card savings-widget locked">
+                <div class="savings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></div>
+                <div class="widget-title" style="margin-bottom:0;">Накопления</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="opsScreen">
+        <div class="ops-header">
+            <div class="icon-btn-blue locked"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+            <div class="ops-header-title">Операции</div>
+            <div class="icon-btn-blue locked"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+        </div>
+        <div class="filter-row">
+            <button type="button" class="chip blue btn-anim" data-inert-btn="true"><span id="opsMonthChip">Декабрь</span></button>
+            <button type="button" class="chip btn-anim" data-inert-btn="true"><span>Покупки</span></button>
+            <button type="button" class="chip btn-anim" data-inert-btn="true">Без переводов</button>
+            <button type="button" class="chip btn-anim" data-inert-btn="true">Доходы</button>
+        </div>
+        <div class="stats-bento">
+            <div class="stats-left-col">
+                <div class="stat-box locked"><div class="stat-val" id="opsTotalSpent">0 ₽</div><div class="stat-lbl">Траты</div></div>
+                <div class="stat-box locked"><div class="stat-val" id="opsTotalIncome">0 ₽</div><div class="stat-lbl">Доходы</div></div>
+            </div>
+            <div class="analytics-box locked">
+                <div><div class="analytics-title">Аналитика<br>финансов</div><div class="analytics-sub">Обновляем<br>каждый день</div></div>
+                <div class="coins-graphic">
+                    <div class="coin-silver">₽</div>
+                    <div class="coin-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+                </div>
+            </div>
+        </div>
+        <div class="history-days" id="historyContainer"></div>
+    </div>
+
+    <div class="tab-bar">
+        <div class="tab-item active interactive" id="tabHome"><span class="tab-badge">1</span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16v8c0 5.5-8 10-8 10S4 16.5 4 11V3zm5 4v2h2v6h2V9h2V7H9z"/></svg><span>Главная</span></div>
+        <div class="tab-item interactive" id="tabOps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/></svg><span>Платежи</span></div>
+        <div class="tab-item locked"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 3 12 9 18"/><polyline points="15 6 21 12 15 18"/></svg><span>Город</span></div>
+        <div class="tab-item locked"><span class="tab-badge">1</span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></div>
+        <div class="tab-item locked"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Витрина</span></div>
+    </div>
+</div>
+
+<div class="modal-bg" id="txModal">
+    <div class="modal-card">
+        <div class="detail-topbar">
+            <div class="detail-back interactive" id="btnBackDetail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+            <div class="detail-dt-label" id="dDateTime">Сегодня • 15:27</div>
+            <div style="width:28px;"></div>
+        </div>
+        <div class="detail-hero">
+            <div class="detail-circle-icon" id="dIcon"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.58 2 4 2.5 4 6v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4z"/></svg></div>
+            <div class="detail-merchant-title" id="dTitle">ТК - Челябинская область QR</div>
+            <div class="detail-mcc-row">
+                <div class="detail-mcc-pill" id="dMccPill"><span id="dCat">Местный транспорт • МСС 4111</span></div>
+                <div class="detail-edit-pencil locked"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></div>
+            </div>
+            <div class="detail-amount-big" id="dAmount">−46 ₽</div>
+        </div>
+        <div class="quick-op-actions">
+            <div class="q-op-card btn-anim" data-inert-btn="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="6.3" y1="6.3" x2="17.7" y2="17.7"/></svg><span>Не учитывать</span></div>
+            <div class="q-op-card btn-anim" data-inert-btn="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Оспорить</span></div>
+            <div class="q-op-card btn-anim" data-inert-btn="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="12" r="4"/><circle cx="15" cy="12" r="4"/></svg><span>Разделить</span></div>
+        </div>
+        <div class="info-tile">
+            <div class="clarify-row">
+                <div class="clarify-text">Уточните название<br>места покупки</div>
+                <button type="button" class="btn-yellow-pill btn-anim" data-inert-btn="true">Уточнить</button>
+            </div>
+        </div>
+        <div class="info-tile">
+            <div class="account-tile-top">
+                <span>Покупка со счёта</span>
+                <button type="button" class="spravka-link" id="btnSpravka" onclick="openBotReceipt()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Справка</span>
+                </button>
+            </div>
+            <div class="account-tile-sub">
+                <div class="account-tile-left">
+                    <div class="rub-blue-circle">₽</div>
+                    <div>
+                        <div style="font-size:17px;font-weight:700;" id="dCardName">Black</div>
+                        <div class="font-mono" style="font-size:13px;color:var(--text-secondary);" id="dCardBalance">585 ₽</div>
+                    </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="receipt-modal-bg" id="receiptModal">
+    <div class="receipt-sheet">
+        <div class="receipt-top-bar">
+            <button type="button" class="receipt-close-btn" id="btnCloseReceipt" onclick="closeBotReceipt()">Закрыть</button>
+            <div class="receipt-header-title">Квитанция</div>
+            <div></div>
+        </div>
+        <img id="generatedReceiptImg" class="receipt-generated-img" alt="Справка по операции">
+    </div>
+</div>
+
+<div class="qr-modal-bg" id="qrModal">
+    <div class="qr-shell">
+        <video class="qr-video" id="qrVideo" playsinline autoplay muted></video>
+        <canvas id="qrCanvas" style="display:none;"></canvas>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none;">
+
+        <div class="qr-overlay">
+            <div class="qr-top">
+                <button type="button" class="qr-close-x" id="btnCloseQr" aria-label="Закрыть">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="qr-frame-wrap">
+                <div class="qr-frame">
+                    <div class="qr-corner tl"></div>
+                    <div class="qr-corner tr"></div>
+                    <div class="qr-corner bl"></div>
+                    <div class="qr-corner br"></div>
+                    <div class="qr-laser"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="qr-controls-row">
+                    <button type="button" class="qr-icon-btn" id="btnPickQrImage" aria-label="Выбрать фото QR">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    </button>
+                    <button type="button" class="qr-shutter-btn" id="btnShutterScan" aria-label="Сканировать QR"><div class="qr-shutter-inner"></div></button>
+                    <button type="button" class="qr-icon-btn" id="btnToggleTorch" aria-label="Фонарик">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </button>
+                </div>
+
+                <div class="qr-handle"></div>
+                <div class="qr-nfc-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 14.5A5 5 0 0 1 8.5 9.5"/><path d="M12 17a9 9 0 0 1 0-10"/><path d="M15.5 19.5a13 13 0 0 1 0-15"/></svg>
+                    <div class="qr-nfc-title">Включите Bluetooth<br>для оплаты айфоном</div>
+                    <div class="qr-status" id="qrStatusText"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sbp-modal-bg" id="sbpPayModal">
+    <div class="sbp-shell">
+        <div>
+            <div class="sbp-top">
+                <button type="button" class="sbp-close-link" id="btnCloseSbp">Закрыть</button>
+                <div class="sbp-logo-wrap">
+                    <span class="sbp-brand-text">Оплата</span>
+                </div>
+                <div></div>
+            </div>
+
+            <div class="sbp-merchant-row">
+                <div class="sbp-merchant-avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                <div>
+                    <div class="sbp-merchant-name" id="sbpMerchantName">Транспортная компания</div>
+                    <div class="sbp-merchant-more">Подробнее <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
+                </div>
+            </div>
+
+            <div class="sbp-amount" id="sbpAmountDisplay">46 ₽</div>
+
+            <div class="sbp-card">
+                <div class="sbp-card-label">Счёт для оплаты</div>
+                <div class="sbp-account-row">
+                    <div class="sbp-rub-circle">₽</div>
+                    <div>
+                        <div class="sbp-account-balance" id="sbpBalanceDisplay">0 ₽</div>
+                        <div class="sbp-account-name">Black</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sbp-cashback-row">
+                <div class="sbp-cashback-text">Без кэшбэка от банка</div>
+                <div class="sbp-q-badge">?</div>
+            </div>
+        </div>
+
+        <div class="sbp-bottom-wrap">
+            <button type="button" class="sbp-pay-btn" id="btnConfirmSbpPay">Оплатить 46 ₽</button>
+            <div class="sbp-commission">Без комиссии <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+
+        <div class="sbp-success-overlay" id="sbpSuccessOverlay">
+            <div class="check-circle" id="sbpCheckCircle">
+                <svg class="check-svg" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26"/><path d="M16 29 L24 37 L40 20"/></svg>
+            </div>
+            <div class="pay-success-title">Оплата прошла</div>
+            <div class="pay-success-sum">−46 ₽</div>
+            <div class="pay-success-sub">Транспортная компания</div>
+            <button type="button" class="sbp-pay-btn" id="btnDoneSbpPay">Готово</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.__FROZEN_STATE__ = null;
+
+    const BUS_ICON_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.58 2 4 2.5 4 6v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4z"/></svg>`;
+    const ARROW_DOWN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`;
+
+    const allowedPurchaseTemplates = [
+        { name: 'Магнит', category: 'Супермаркеты', min: 90, max: 520, bg: '#E31E24', color: '#FFFFFF', letter: 'М', card: 'Black', kopecks: true, weight: 38 },
+        { name: 'Монетка', category: 'Супермаркеты', min: 85, max: 460, bg: '#FF6B00', color: '#FFFFFF', letter: 'М', card: 'Black', kopecks: true, weight: 38 },
+        { name: 'Ozon', category: 'Маркетплейсы', min: 190, max: 850, bg: '#005BFF', color: '#FFFFFF', letter: 'O', card: 'Black', kopecks: false, weight: 15 },
+        { name: 'WILDBERRIES', category: 'Маркетплейсы', min: 240, max: 980, bg: '#CB11AB', color: '#FFFFFF', letter: 'WB', card: 'Black', kopecks: false, weight: 9 }
+    ];
+
+    const firstNames = ['Александр','Дмитрий','Максим','Артём','Никита','Иван','Даниил','Егор','Кирилл','Роман','Виктория','Анастасия','Дарья','Мария','Екатерина','Полина','София','Ксения','Алина','Валерия'];
+    const lastInitials = ['А.','Б.','В.','Г.','Д.','Е.','Ж.','З.','И.','К.','Л.','М.','Н.','О.','П.','Р.','С.','Т.','У.','Ф.','Х.','Ч.','Ш.','Э.','Ю.'];
+
+    let operationsData = [];
+    let currentBalanceNum = 1450;
+    let currentCashbackNum = 0;
+    let currentMonthLabel = 'декабре';
+    let activeFareOp = null;
+    let usedPersonKeys = new Set();
+    let storageKey = 'tbank_state_default';
+
+    let qrStream = null;
+    let qrRafId = null;
+    let qrDetectedLock = false;
+    let torchEnabled = false;
+    let nativeBarcodeDetector = null;
+
+    if ('BarcodeDetector' in window) {
+        try { nativeBarcodeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { nativeBarcodeDetector = null; }
+    }
+
+    function resolveOpIconHtml(op) {
+        if (op.iconHtml) return op.iconHtml;
+        if (op.isBus) return BUS_ICON_SVG;
+        if (op.isArrowDown) return ARROW_DOWN_SVG;
+        return op.letter || '';
+    }
+
+    function bindMobileTap(el, handler) {
+        if (!el) return;
+        let sx = 0, sy = 0, moved = false, lastFire = 0;
+        const runOnce = (e) => {
+            const now = Date.now();
+            if (now - lastFire < 240) return;
+            lastFire = now;
+            handler(e);
+        };
+        el.addEventListener('touchstart', (e) => {
+            if (!e.touches || !e.touches[0]) return;
+            sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false;
+        }, { passive: true });
+        el.addEventListener('touchmove', (e) => {
+            if (!e.touches || !e.touches[0]) return;
+            if (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10) moved = true;
+        }, { passive: true });
+        el.addEventListener('touchend', (e) => { if (!moved) runOnce(e); }, { passive: true });
+        el.addEventListener('click', (e) => runOnce(e));
+    }
+
+    function bindInertButtonAnimations() {
+        document.querySelectorAll('[data-inert-btn="true"]').forEach((el) => {
+            let timer = null;
+            const pulse = () => {
+                clearTimeout(timer);
+                el.classList.add('is-pressed');
+                timer = setTimeout(() => el.classList.remove('is-pressed'), 170);
+            };
+            el.addEventListener('touchstart', pulse, { passive: true });
+            el.addEventListener('mousedown', pulse);
+        });
+    }
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function formatRub(val, showKopecks = false) {
+        if (showKopecks && !Number.isInteger(val)) {
+            const [i, d] = val.toFixed(2).split('.');
+            return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${d} ₽`;
+        }
+        return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+    function getCurrentDateStr() {
+        const n = new Date();
+        return `${String(n.getDate()).padStart(2,'0')}.${String(n.getMonth()+1).padStart(2,'0')}.${n.getFullYear()}`;
+    }
+    function getQueryTime() {
+        const t = new URLSearchParams(window.location.search).get('time');
+        if (t && /^\d{1,2}:\d{2}$/.test(t)) {
+            const [h, m] = t.split(':');
+            return `${String(h).padStart(2,'0')}:${m}`;
+        }
+        const n = new Date();
+        return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+    }
+    function generateSbpId() {
+        const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let tail = '';
+        for (let i = 0; i < 18; i++) tail += c[randInt(0, c.length - 1)];
+        return `A631013${tail}`;
+    }
+    function generateReceiptNumber() {
+        return `Квитанция № 1-${randInt(100,999)}-${randInt(100,999)}-${randInt(100,999)}`;
+    }
+    function getDayTitle(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        if (daysAgo === 0) return 'Сегодня';
+        if (daysAgo === 1) return 'Вчера';
+        return `${d.getDate()} ${months[d.getMonth()]}`;
+    }
+
+    function generateOperations() {
+        usedPersonKeys.clear();
+        const list = [];
+        for (let day = 0; day < 14; day++) {
+            const dayName = getDayTitle(day);
+            const total = randInt(1, 3);
+            const dayList = [];
+            for (let i = 0; i < total; i++) {
+                const isTransfer = Math.random() < 0.45;
+                const hh = String(randInt(9, day === 0 ? Math.max(10, new Date().getHours()) : 21)).padStart(2,'0');
+                const mm = String(randInt(0, 59)).padStart(2,'0');
+                if (!isTransfer) {
+                    const totalW = allowedPurchaseTemplates.reduce((a, b) => a + b.weight, 0);
+                    let r = Math.random() * totalW;
+                    let tpl = allowedPurchaseTemplates[0];
+                    for (const item of allowedPurchaseTemplates) { r -= item.weight; if (r <= 0) { tpl = item; break; } }
+                    let rawAmount = randInt(tpl.min, tpl.max);
+                    if (tpl.kopecks && rawAmount > 10) rawAmount = Number((rawAmount + 0.98).toFixed(2));
+                    dayList.push({
+                        dayName, time: `${hh}:${mm}`, name: tpl.name, detailTitle: tpl.name,
+                        category: tpl.category, mccLabel: tpl.category, type: 'expense',
+                        amount: rawAmount, bg: tpl.bg, color: tpl.color,
+                        isBus: false, letter: tpl.letter || '', card: tpl.card
+                    });
+                } else {
+                    const pType = Math.random() < 0.5 ? 'income' : 'transfer';
+                    const fullName = `${firstNames[randInt(0, firstNames.length-1)]} ${lastInitials[randInt(0, lastInitials.length-1)]}`;
+                    const parts = fullName.split(' ');
+                    const initials = parts[0][0] + parts[1][0];
+                    dayList.push({
+                        dayName, time: `${hh}:${mm}`, name: fullName, detailTitle: fullName,
+                        category: 'Переводы', mccLabel: 'Переводы', type: pType,
+                        amount: randInt(pType === 'income' ? 200 : 110, pType === 'income' ? 1450 : 780),
+                        bg: pType === 'income' ? '#1E3A2F' : '#3A3A3C',
+                        color: pType === 'income' ? '#30D158' : '#FFFFFF',
+                        isArrowDown: pType === 'income', letter: initials, card: 'Black'
+                    });
+                }
+            }
+            dayList.sort((a,b) => b.time.localeCompare(a.time));
+            list.push(...dayList);
+        }
+        return list;
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({
+                balance: currentBalanceNum, cashback: currentCashbackNum,
+                monthLabel: currentMonthLabel, operations: operationsData
+            }));
+        } catch (e) {}
+    }
+
+    function applyStateToUI() {
+        const monthsNom = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+        const chipEl = document.getElementById('opsMonthChip');
+        if (chipEl) chipEl.textContent = monthsNom[new Date().getMonth()];
+
+        document.getElementById('mainBalance').textContent = formatRub(currentBalanceNum);
+        document.getElementById('crownCashback').textContent = formatRub(currentCashbackNum);
+        document.getElementById('sbpBalanceDisplay').textContent = formatRub(currentBalanceNum);
+        activeFareOp = operationsData.find(op => op.isLatest && op.hasReceipt) || null;
+        const spent = operationsData.filter(op => op.type !== 'income').reduce((s, op) => s + op.amount, 0);
+        const income = operationsData.filter(op => op.type === 'income').reduce((s, op) => s + op.amount, 0);
+        document.getElementById('homeSpentText').textContent = `Траты в ${currentMonthLabel} ${formatRub(spent)}`;
+        document.getElementById('opsTotalSpent').textContent = formatRub(spent);
+        document.getElementById('opsTotalIncome').textContent = formatRub(income);
+        renderHistory();
+    }
+
+    function refreshHistoryOnVisit() {
+        const monthsGen = ['январе','феврале','марте','апреле','мае','июне','июля','августе','сентябре','октябре','ноябре','декабре'];
+        currentMonthLabel = monthsGen[new Date().getMonth()];
+        const customPayments = operationsData.filter(op => op.isCustomPayment);
+        operationsData = [...customPayments, ...generateOperations()];
+        saveState();
+        applyStateToUI();
+    }
+
+    function initAppState() {
+        const monthsGen = ['январе','феврале','марте','апреле','мае','июне','июля','августе','сентябре','октябре','ноябре','декабре'];
+        currentMonthLabel = monthsGen[new Date().getMonth()];
+
+        const frozen = window.__FROZEN_STATE__;
+        if (frozen && frozen.snapshotId) {
+            storageKey = `tbank_snapshot_${frozen.snapshotId}`;
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (raw) {
+                    const s = JSON.parse(raw);
+                    currentBalanceNum = typeof s.balance === 'number' ? s.balance : frozen.balance;
+                    currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : frozen.cashback;
+                    operationsData = Array.isArray(s.operations) ? s.operations : (frozen.operations || []);
+                    refreshHistoryOnVisit();
+                    return;
+                }
+            } catch (e) {}
+            currentBalanceNum = frozen.balance;
+            currentCashbackNum = frozen.cashback;
+            operationsData = frozen.operations || [];
+            refreshHistoryOnVisit();
+            return;
+        }
+
+        try {
+            const raw = localStorage.getItem(storageKey);
+            if (raw) {
+                const s = JSON.parse(raw);
+                currentBalanceNum = typeof s.balance === 'number' ? s.balance : randInt(300, 4000);
+                currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : 0;
+                operationsData = Array.isArray(s.operations) ? s.operations : [];
+                refreshHistoryOnVisit();
+                return;
+            }
+        } catch (e) {}
+
+        currentBalanceNum = randInt(300, 4000);
+        currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
+        operationsData = generateOperations();
+        saveState();
+        applyStateToUI();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        container.innerHTML = '';
+        const groups = {};
+        operationsData.forEach(op => { (groups[op.dayName] = groups[op.dayName] || []).push(op); });
+        Object.keys(groups).forEach((dayName, idx) => {
+            const items = groups[dayName];
+            const daySpent = items.filter(i => i.type !== 'income').reduce((a, b) => a + b.amount, 0);
+            const block = document.createElement('div');
+            block.className = 'day-block';
+            block.style.animationDelay = `${Math.min(idx * 0.04, 0.28)}s`;
+            block.innerHTML = `<div class="day-block-header"><div class="day-title">${dayName}</div><div class="day-sum">${daySpent > 0 ? '−' + formatRub(daySpent) : ''}</div></div>`;
+            const listDiv = document.createElement('div');
+            listDiv.className = 'ops-list';
+            items.forEach(op => {
+                const isPlus = op.type === 'income';
+                const isFare = Boolean(op.isLatest && op.hasReceipt);
+                const row = document.createElement('div');
+                row.className = isFare ? 'op-row interactive' : 'op-row locked';
+                row.innerHTML = `
+                    <div class="op-left">
+                        <div class="op-avatar" style="background:${op.bg};color:${op.color};">${resolveOpIconHtml(op)}</div>
+                        <div><div class="op-title">${op.name}</div><div class="op-cat">${op.category}</div></div>
+                    </div>
+                    <div class="op-right">
+                        <div class="op-price ${isPlus ? 'plus' : ''}">${isPlus ? '+' : '−'}${formatRub(op.amount, true)}</div>
+                        <div class="op-card-name">${op.card}</div>
+                    </div>`;
+                if (isFare) bindMobileTap(row, () => showReceiptModal(op));
+                listDiv.appendChild(row);
+            });
+            block.appendChild(listDiv);
+            container.appendChild(block);
+        });
+    }
+
+    function showReceiptModal(op) {
+        activeFareOp = op;
+        document.getElementById('dDateTime').textContent = `${op.dayName} • ${op.time}`;
+        document.getElementById('dTitle').textContent = op.detailTitle || op.name;
+        document.getElementById('dCat').textContent = op.mccLabel || op.category;
+        document.getElementById('dAmount').textContent = `${op.type === 'income' ? '+' : '−'}${formatRub(op.amount, true)}`;
+        document.getElementById('dCardName').textContent = op.card;
+        document.getElementById('dCardBalance').textContent = formatRub(currentBalanceNum);
+        document.getElementById('txModal').classList.add('open');
+    }
+
+    function buildReceiptScreenshotDataUrl(op) {
+        const formattedSum = formatRub(op.amount);
+        const merchant = op.detailTitle || 'ТК - Челябинская область QR';
+        const dtFull = `${op.dateStr || getCurrentDateStr()} ${op.time || getQueryTime()}`;
+        const sbpId = op.sbpId || generateSbpId();
+        const receiptNum = op.receiptNum || generateReceiptNumber();
+        const canvas = document.createElement('canvas');
+        canvas.width = 820; canvas.height = 1480;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 820, 1480);
+        ctx.fillStyle = '#FFDD2D';
+        ctx.beginPath();
+        ctx.moveTo(366,38); ctx.lineTo(454,38); ctx.lineTo(454,98); ctx.lineTo(410,146); ctx.lineTo(366,98);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#111315'; ctx.font = '800 44px "Plus Jakarta Sans", Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Т', 410, 98);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#8E95A0'; ctx.font = '500 24px Inter, sans-serif'; ctx.fillText(dtFull, 44, 198);
+        ctx.fillStyle = '#111315'; ctx.font = '800 44px "Plus Jakarta Sans", Inter, sans-serif'; ctx.fillText('Итого', 44, 250);
+        ctx.textAlign = 'right'; ctx.fillText(formattedSum, 776, 250);
+        ctx.fillStyle = '#FFDD2D'; ctx.fillRect(44, 276, 732, 4);
+        const rows = [
+            ['Покупка', 'По QR-коду'], ['Статус', 'Успешно'], ['Сумма', formattedSum],
+            ['Магазин', merchant], ['Способ оплаты', 'QR'], ['Наименование ЮЛ или ИП', 'ООО "УРАЛИНФОТЕК"'],
+            ['Идентификатор операции', sbpId], ['Банк получателя', '100000000135'],
+            ['Счет списания', '408178103001****0000'], ['Описание операции', `Оплата в ${merchant}`]
+        ];
+        let y = 324;
+        rows.forEach(([k, v]) => {
+            ctx.textAlign = 'left'; ctx.fillStyle = '#6B7280'; ctx.font = '400 24px Inter, sans-serif'; ctx.fillText(k, 44, y);
+            ctx.textAlign = 'right'; ctx.fillStyle = '#111315';
+            const isCode = /^[A-Z0-9]{18,}$/.test(String(v));
+            ctx.font = isCode ? '500 22px "JetBrains Mono", monospace' : '500 24px Inter, sans-serif';
+            if (String(v).length > 22) {
+                ctx.fillText(String(v).slice(0, 18), 776, y);
+                ctx.fillText(String(v).slice(18), 776, y + 30);
+                y += 84;
+            } else {
+                ctx.fillText(String(v), 776, y);
+                y += 58;
+            }
+        });
+        ctx.strokeStyle = '#1E40AF'; ctx.lineWidth = 3; ctx.strokeRect(332, y + 18, 444, 148);
+        ctx.fillStyle = '#1E40AF'; ctx.font = '700 20px Inter, sans-serif'; ctx.textAlign = 'center';
+        ['АО «ТБАНК»','БИК 044525974 ИНН 7710140679','К/С 30101810145250000974','ШАДРИНА Е. С.'].forEach((l, i) => ctx.fillText(l, 554, y + 50 + i * 31));
+        ctx.fillStyle = '#111315'; ctx.font = '700 24px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.fillText(receiptNum, 44, y + 220);
+        return canvas.toDataURL('image/png');
+    }
+
+    function openBotReceipt() {
+        const op = activeFareOp || { time: getQueryTime(), dateStr: getCurrentDateStr(), amount: 46, detailTitle: 'ТК - Челябинская область QR' };
+        document.getElementById('generatedReceiptImg').src = buildReceiptScreenshotDataUrl(op);
+        const m = document.getElementById('receiptModal');
+        m.classList.add('open'); m.style.display = 'block';
+    }
+    function closeBotReceipt() {
+        const m = document.getElementById('receiptModal');
+        m.classList.remove('open'); m.style.display = 'none';
+    }
+
+    function stopQrScanner() {
+        if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+        if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+        torchEnabled = false;
+        document.getElementById('btnToggleTorch').classList.remove('active');
+        document.getElementById('qrModal').classList.remove('detected');
+        document.getElementById('qrVideo').srcObject = null;
+    }
+    function closeQrModal() { stopQrScanner(); document.getElementById('qrModal').classList.remove('open'); }
+
+    function openSbpPayScreen() {
+        closeQrModal();
+        document.getElementById('sbpBalanceDisplay').textContent = formatRub(currentBalanceNum);
+        const btn = document.getElementById('btnConfirmSbpPay');
+        btn.classList.remove('is-loading'); btn.innerHTML = 'Оплатить 46 ₽';
+        document.getElementById('sbpSuccessOverlay').classList.remove('active');
+        document.getElementById('sbpPayModal').classList.add('open');
+    }
+    function closeSbpPayScreen() { document.getElementById('sbpPayModal').classList.remove('open'); }
+
+    function hasDarkFinderPattern(canvas) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        if (!w || !h) return false;
+        const size = Math.min(w, h) * 0.62;
+        const data = ctx.getImageData(Math.floor((w - size)/2), Math.floor((h - size)/2), Math.floor(size), Math.floor(size)).data;
+        let dark = 0, total = 0;
+        for (let i = 0; i < data.length; i += 32) {
+            if (0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2] < 75) dark++;
+            total++;
+        }
+        return total > 0 && (dark / total) > 0.12;
+    }
+
+    async function decodeCanvasOffline(canvas) {
+        if (nativeBarcodeDetector) {
+            try { const codes = await nativeBarcodeDetector.detect(canvas); if (codes && codes.length > 0) return true; } catch (e) {}
+        }
+        return hasDarkFinderPattern(canvas);
+    }
+
+    async function scanQrFrame() {
+        const video = document.getElementById('qrVideo');
+        const canvas = document.getElementById('qrCanvas');
+        if (!qrStream || qrDetectedLock) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            if (nativeBarcodeDetector) {
+                try {
+                    const codes = await nativeBarcodeDetector.detect(canvas);
+                    if (codes && codes.length > 0) {
+                        qrDetectedLock = true;
+                        document.getElementById('qrModal').classList.add('detected');
+                        setTimeout(openSbpPayScreen, 180);
+                        return;
+                    }
+                } catch (e) {}
+            }
+        }
+        qrRafId = requestAnimationFrame(scanQrFrame);
+    }
+
+    async function openQrScanner() {
+        qrDetectedLock = false;
+        document.getElementById('qrStatusText').textContent = '';
+        document.getElementById('qrModal').classList.add('open');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try {
+            qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+            const video = document.getElementById('qrVideo');
+            video.srcObject = qrStream;
+            await video.play();
+            qrRafId = requestAnimationFrame(scanQrFrame);
+        } catch (err) {
+            document.getElementById('qrStatusText').textContent = 'Камера недоступна — нажмите кнопку спуска';
+        }
+    }
+
+    async function handleShutterScan() {
+        if (qrDetectedLock) return;
+        const video = document.getElementById('qrVideo');
+        const canvas = document.getElementById('qrCanvas');
+        if (video && video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            await decodeCanvasOffline(canvas);
+        }
+        qrDetectedLock = true;
+        document.getElementById('qrModal').classList.add('detected');
+        setTimeout(openSbpPayScreen, 160);
+    }
+
+    function handleQrFilePicked(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = async () => {
+                const canvas = document.getElementById('qrCanvas');
+                canvas.width = img.width; canvas.height = img.height;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                await decodeCanvasOffline(canvas);
+                qrDetectedLock = true;
+                openSbpPayScreen();
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+    }
+
+    async function toggleTorch() {
+        if (!qrStream) return;
+        const track = qrStream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) return;
+        try {
+            torchEnabled = !torchEnabled;
+            await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+            document.getElementById('btnToggleTorch').classList.toggle('active', torchEnabled);
+        } catch (e) { torchEnabled = false; }
+    }
+
+    function showToast(text) {
+        const t = document.getElementById('balanceToast');
+        document.getElementById('balanceToastText').textContent = text;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function animateBalanceDeduct(fromVal, toVal) {
+        const el = document.getElementById('mainBalance');
+        el.classList.add('balance-deduct');
+        const duration = 520, start = performance.now();
+        function step(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = formatRub(Math.round(fromVal + (toVal - fromVal) * eased));
+            if (p < 1) requestAnimationFrame(step);
+            else { el.textContent = formatRub(toVal); setTimeout(() => el.classList.remove('balance-deduct'), 140); }
+        }
+        requestAnimationFrame(step);
+    }
+
+    function confirmSbpPayment() {
+        const btn = document.getElementById('btnConfirmSbpPay');
+        if (btn.classList.contains('is-loading')) return;
+        btn.classList.add('is-loading'); btn.innerHTML = '<div class="pay-spinner"></div>';
+
+        setTimeout(() => {
+            const prev = currentBalanceNum;
+            currentBalanceNum = Math.max(0, currentBalanceNum - 46);
+            operationsData.forEach(op => { op.isLatest = false; });
+            const newOp = {
+                dayName: 'Сегодня', dateStr: getCurrentDateStr(), time: getQueryTime(),
+                name: 'ТК - Челябинская область QR', detailTitle: 'ТК - Челябинская область QR',
+                category: 'Местный транспорт', mccLabel: 'Местный транспорт • МСС 4111',
+                type: 'expense', amount: 46, bg: '#06C8A6', color: '#FFFFFF',
+                isBus: true, card: 'Black', isLatest: true, hasReceipt: true,
+                isCustomPayment: true,
+                sbpId: generateSbpId(), receiptNum: generateReceiptNumber()
+            };
+            operationsData.unshift(newOp);
+            activeFareOp = newOp;
+            saveState();
+
+            const overlay = document.getElementById('sbpSuccessOverlay');
+            const circle = document.getElementById('sbpCheckCircle');
+            circle.innerHTML = circle.innerHTML;
+            overlay.classList.add('active');
+
+            applyStateToUI();
+            animateBalanceDeduct(prev, currentBalanceNum);
+            showToast('Оплачено 46 ₽');
+        }, 620);
+    }
+
+    function switchToOperationsScreen() {
+        document.getElementById('homeScreen').classList.remove('active');
+        document.getElementById('opsScreen').classList.add('active');
+        document.getElementById('tabHome').classList.remove('active');
+        document.getElementById('tabOps').classList.add('active');
+    }
+
+    function switchToHomeScreen() {
+        document.getElementById('opsScreen').classList.remove('active');
+        document.getElementById('homeScreen').classList.add('active');
+        document.getElementById('tabOps').classList.remove('active');
+        document.getElementById('tabHome').classList.add('active');
+    }
+
+    bindMobileTap(document.getElementById('btnOpenOperations'), switchToOperationsScreen);
+    bindMobileTap(document.getElementById('tabHome'), switchToHomeScreen);
+    bindMobileTap(document.getElementById('tabOps'), switchToOperationsScreen);
+    bindMobileTap(document.getElementById('btnBackDetail'), () => document.getElementById('txModal').classList.remove('open'));
+    bindMobileTap(document.getElementById('btnSpravka'), openBotReceipt);
+    bindMobileTap(document.getElementById('btnCloseReceipt'), closeBotReceipt);
+    bindMobileTap(document.getElementById('btnScanQr'), openQrScanner);
+    bindMobileTap(document.getElementById('btnCloseQr'), closeQrModal);
+    bindMobileTap(document.getElementById('btnPickQrImage'), () => document.getElementById('qrFileInput').click());
+    document.getElementById('qrFileInput').addEventListener('change', handleQrFilePicked);
+    bindMobileTap(document.getElementById('btnShutterScan'), handleShutterScan);
+    bindMobileTap(document.getElementById('btnToggleTorch'), toggleTorch);
+    bindMobileTap(document.getElementById('btnCloseSbp'), closeSbpPayScreen);
+    bindMobileTap(document.getElementById('btnConfirmSbpPay'), confirmSbpPayment);
+    bindMobileTap(document.getElementById('btnDoneSbpPay'), closeSbpPayScreen);
+    bindInertButtonAnimations();
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            refreshHistoryOnVisit();
+        }
+    });
+
+    initAppState();
+</script>
+</body>
+</html>
