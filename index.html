@@ -147,7 +147,7 @@
         .cashback-widget { display: flex; justify-content: space-between; align-items: center; }
         .red-badge { background: var(--red); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
         .partner-logos { display: flex; gap: 6px; }
-        .p-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; }
+        .p-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; overflow: hidden; }
         .savings-widget { display: flex; align-items: center; gap: 14px; }
         .savings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; color: #FFFFFF; flex-shrink: 0; }
 
@@ -182,7 +182,8 @@
         .op-row.interactive:hover { background: rgba(255, 255, 255, 0.04); }
         .op-row.interactive:active { transform: scale(0.982); background: rgba(255, 255, 255, 0.09); }
         .op-left { display: flex; align-items: center; gap: 14px; }
-        .op-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; flex-shrink: 0; border: 0.5px solid var(--border-subtle); }
+        .op-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; flex-shrink: 0; border: 0.5px solid var(--border-subtle); overflow: hidden; }
+        .op-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .op-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
         .op-cat { font-size: 13px; color: var(--text-secondary); }
         .op-right { text-align: right; }
@@ -335,7 +336,7 @@
 <div class="app-shell">
     <div class="screen active" id="homeScreen">
         <div class="top-bar">
-            <div class="avatar-circle locked">С</div>
+            <div class="avatar-circle locked" id="topAvatarLetter">С</div>
             <div class="search-input-box locked">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <span>Поиск</span>
@@ -371,7 +372,7 @@
                     <span class="q-label">Перевести</span>
                 </div>
                 <div class="q-btn btn-anim" data-inert-btn="true">
-                    <div class="q-circle self-avatar">СШ</div>
+                    <div class="q-circle self-avatar" id="selfInitialsAvatar">СШ</div>
                     <span class="q-label">Себе</span>
                 </div>
             </div>
@@ -393,7 +394,7 @@
                 <div class="widget-title" style="margin-bottom:0;line-height:1.25;">Кэшбэк<br>и бонусы <span class="red-badge">1</span></div>
                 <div class="partner-logos">
                     <div class="p-logo" style="background:linear-gradient(135deg,#FFDD2D 50%,#1C1C1E 50%);"></div>
-                    <div class="p-logo" style="background:#E60000;color:#FFFFFF;">М</div>
+                    <div class="p-logo" style="background:#E60000;color:#FFFFFF;"><img src="magnit.svg" alt="Магнит" class="op-avatar-img"></div>
                     <div class="p-logo" style="background:linear-gradient(135deg,#FF5C35,#A855F7,#3B82F6);color:#FFFFFF;">+</div>
                 </div>
             </div>
@@ -608,19 +609,23 @@
     const ARROW_DOWN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`;
 
     const allowedPurchaseTemplates = [
-        { name: 'Магнит', category: 'Супермаркеты', min: 90, max: 520, bg: '#E31E24', color: '#FFFFFF', letter: 'М', card: 'Black', kopecks: true, weight: 38 },
-        { name: 'Монетка', category: 'Супермаркеты', min: 85, max: 460, bg: '#FF6B00', color: '#FFFFFF', letter: 'М', card: 'Black', kopecks: true, weight: 38 },
-        { name: 'Ozon', category: 'Маркетплейсы', min: 190, max: 850, bg: '#005BFF', color: '#FFFFFF', letter: 'O', card: 'Black', kopecks: false, weight: 15 },
-        { name: 'WILDBERRIES', category: 'Маркетплейсы', min: 240, max: 980, bg: '#CB11AB', color: '#FFFFFF', letter: 'WB', card: 'Black', kopecks: false, weight: 9 }
+        { name: 'Магнит', category: 'Супермаркеты', min: 90, max: 520, bg: '#E31E24', color: '#FFFFFF', letter: 'М', iconImg: 'magnit.svg', card: 'Black', kopecks: true, weight: 38 },
+        { name: 'Монетка', category: 'Супермаркеты', min: 85, max: 460, bg: '#FF6B00', color: '#FFFFFF', letter: 'М', iconImg: 'magnit.svg', card: 'Black', kopecks: true, weight: 38 },
+        { name: 'Ozon', category: 'Маркетплейсы', min: 190, max: 850, bg: '#005BFF', color: '#FFFFFF', letter: 'O', iconImg: 'ozon.svg', card: 'Black', kopecks: false, weight: 15 },
+        { name: 'WILDBERRIES', category: 'Маркетплейсы', min: 240, max: 980, bg: '#CB11AB', color: '#FFFFFF', letter: 'WB', iconImg: 'wildberries.svg', card: 'Black', kopecks: false, weight: 9 }
     ];
 
     const firstNames = ['Александр','Дмитрий','Максим','Артём','Никита','Иван','Даниил','Егор','Кирилл','Роман','Виктория','Анастасия','Дарья','Мария','Екатерина','Полина','София','Ксения','Алина','Валерия'];
     const lastInitials = ['А.','Б.','В.','Г.','Д.','Е.','Ж.','З.','И.','К.','Л.','М.','Н.','О.','П.','Р.','С.','Т.','У.','Ф.','Х.','Ч.','Ш.','Э.','Ю.'];
+    const profileLetters = ['А','Б','В','Г','Д','Е','К','Л','М','Н','О','П','Р','С','Т','Ф','Э','Ю'];
+    const selfInitialsList = ['АК','ДМ','МС','АВ','НК','ИР','ДС','ЕЛ','КП','РН','ВШ','АГ','ДБ','МТ','ЕК','ПФ'];
 
     let operationsData = [];
     let currentBalanceNum = 1450;
     let currentCashbackNum = 0;
     let currentMonthLabel = 'декабре';
+    let topAvatarLetter = 'С';
+    let selfInitials = 'СШ';
     let activeFareOp = null;
     let usedPersonKeys = new Set();
     let storageKey = 'tbank_state_default';
@@ -636,6 +641,9 @@
     }
 
     function resolveOpIconHtml(op) {
+        if (op.iconImg) {
+            return `<img src="${op.iconImg}" alt="${op.name}" class="op-avatar-img" onerror="this.remove()">`;
+        }
         if (op.iconHtml) return op.iconHtml;
         if (op.isBus) return BUS_ICON_SVG;
         if (op.isArrowDown) return ARROW_DOWN_SVG;
@@ -677,6 +685,14 @@
     }
 
     function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pickRandomExcept(list, currentVal) {
+        if (list.length <= 1) return list[0];
+        let next = list[randInt(0, list.length - 1)];
+        while (next === currentVal) {
+            next = list[randInt(0, list.length - 1)];
+        }
+        return next;
+    }
     function formatRub(val, showKopecks = false) {
         if (showKopecks && !Number.isInteger(val)) {
             const [i, d] = val.toFixed(2).split('.');
@@ -737,7 +753,7 @@
                         dayName, time: `${hh}:${mm}`, name: tpl.name, detailTitle: tpl.name,
                         category: tpl.category, mccLabel: tpl.category, type: 'expense',
                         amount: rawAmount, bg: tpl.bg, color: tpl.color,
-                        isBus: false, letter: tpl.letter || '', card: tpl.card
+                        isBus: false, letter: tpl.letter || '', iconImg: tpl.iconImg || '', card: tpl.card
                     });
                 } else {
                     const pType = Math.random() < 0.5 ? 'income' : 'transfer';
@@ -764,7 +780,8 @@
         try {
             localStorage.setItem(storageKey, JSON.stringify({
                 balance: currentBalanceNum, cashback: currentCashbackNum,
-                monthLabel: currentMonthLabel, operations: operationsData
+                monthLabel: currentMonthLabel, topAvatarLetter, selfInitials,
+                operations: operationsData
             }));
         } catch (e) {}
     }
@@ -773,6 +790,11 @@
         const monthsNom = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
         const chipEl = document.getElementById('opsMonthChip');
         if (chipEl) chipEl.textContent = monthsNom[new Date().getMonth()];
+
+        const topAvatarEl = document.getElementById('topAvatarLetter');
+        if (topAvatarEl) topAvatarEl.textContent = topAvatarLetter;
+        const selfAvatarEl = document.getElementById('selfInitialsAvatar');
+        if (selfAvatarEl) selfAvatarEl.textContent = selfInitials;
 
         document.getElementById('mainBalance').textContent = formatRub(currentBalanceNum);
         document.getElementById('crownCashback').textContent = formatRub(currentCashbackNum);
@@ -792,6 +814,8 @@
         currentMonthLabel = monthsGen[new Date().getMonth()];
         currentBalanceNum = randInt(300, 4000);
         currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
+        topAvatarLetter = pickRandomExcept(profileLetters, topAvatarLetter);
+        selfInitials = pickRandomExcept(selfInitialsList, selfInitials);
         operationsData = generateOperations();
         activeFareOp = null;
         saveState();
@@ -812,6 +836,8 @@
                     const s = JSON.parse(raw);
                     currentBalanceNum = typeof s.balance === 'number' ? s.balance : frozen.balance;
                     currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : frozen.cashback;
+                    topAvatarLetter = s.topAvatarLetter || pickRandomExcept(profileLetters, '');
+                    selfInitials = s.selfInitials || pickRandomExcept(selfInitialsList, '');
                     operationsData = Array.isArray(s.operations) ? s.operations : (frozen.operations || []);
                     applyStateToUI();
                     return;
@@ -819,6 +845,8 @@
             } catch (e) {}
             currentBalanceNum = frozen.balance;
             currentCashbackNum = frozen.cashback;
+            topAvatarLetter = pickRandomExcept(profileLetters, '');
+            selfInitials = pickRandomExcept(selfInitialsList, '');
             operationsData = frozen.operations || [];
             applyStateToUI();
             return;
@@ -830,8 +858,11 @@
                 const s = JSON.parse(raw);
                 currentBalanceNum = typeof s.balance === 'number' ? s.balance : randInt(300, 4000);
                 currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : 0;
+                topAvatarLetter = pickRandomExcept(profileLetters, s.topAvatarLetter || '');
+                selfInitials = pickRandomExcept(selfInitialsList, s.selfInitials || '');
                 operationsData = Array.isArray(s.operations) ? s.operations : [];
                 if (operationsData.length > 0) {
+                    saveState();
                     applyStateToUI();
                     return;
                 }
@@ -840,6 +871,8 @@
 
         currentBalanceNum = randInt(300, 4000);
         currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
+        topAvatarLetter = pickRandomExcept(profileLetters, '');
+        selfInitials = pickRandomExcept(selfInitialsList, '');
         operationsData = generateOperations();
         saveState();
         applyStateToUI();
