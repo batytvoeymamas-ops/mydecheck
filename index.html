@@ -184,7 +184,6 @@
         .op-left { display: flex; align-items: center; gap: 14px; }
         .op-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 15px; flex-shrink: 0; border: 0.5px solid var(--border-subtle); overflow: hidden; position: relative; }
         .op-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .op-badge-bank { position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; overflow: hidden; border: 1.5px solid #000000; background: #FFDD2D; display: flex; align-items: center; justify-content: center; }
         .op-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
         .op-cat { font-size: 13px; color: var(--text-secondary); }
         .op-right { text-align: right; }
@@ -940,14 +939,11 @@
                 const isFare = Boolean(op.isLatest && op.hasReceipt);
                 const isTransferOp = op.type === 'transfer' || op.type === 'income';
                 const avatarBg = isTransferOp ? '#FFDD2D' : op.bg;
-                const badgeHtml = isTransferOp
-                    ? `<span class="op-badge-bank" aria-hidden="true">${isPlus ? ARROW_DOWN_SVG : '→'}</span>`
-                    : '';
                 const row = document.createElement('div');
                 row.className = isFare ? 'op-row interactive' : 'op-row locked';
                 row.innerHTML = `
                     <div class="op-left">
-                        <div class="op-avatar" style="background:${avatarBg};color:${op.color};">${resolveOpIconHtml(op)}${badgeHtml}</div>
+                        <div class="op-avatar" style="background:${avatarBg};color:${op.color};">${resolveOpIconHtml(op)}</div>
                         <div><div class="op-title">${op.name}</div><div class="op-cat">${op.category}</div></div>
                     </div>
                     <div class="op-right">
