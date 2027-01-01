@@ -610,15 +610,35 @@
 
     const allowedPurchaseTemplates = [
         { name: 'Магнит', category: 'Супермаркеты', min: 90, max: 520, bg: '#E31E24', color: '#FFFFFF', letter: 'М', iconImg: 'magnit.svg', card: 'Black', kopecks: true, weight: 38 },
-        { name: 'Монетка', category: 'Супермаркеты', min: 85, max: 460, bg: '#FF6B00', color: '#FFFFFF', letter: 'М', iconImg: 'magnit.svg', card: 'Black', kopecks: true, weight: 38 },
+        { name: 'Монетка', category: 'Супермаркеты', min: 85, max: 460, bg: '#76B900', color: '#FFFFFF', letter: 'М', iconImg: 'monetka.svg', card: 'Black', kopecks: true, weight: 38 },
         { name: 'Ozon', category: 'Маркетплейсы', min: 190, max: 850, bg: '#005BFF', color: '#FFFFFF', letter: 'O', iconImg: 'ozon.svg', card: 'Black', kopecks: false, weight: 15 },
         { name: 'WILDBERRIES', category: 'Маркетплейсы', min: 240, max: 980, bg: '#CB11AB', color: '#FFFFFF', letter: 'WB', iconImg: 'wildberries.svg', card: 'Black', kopecks: false, weight: 9 }
     ];
 
-    const firstNames = ['Александр','Дмитрий','Максим','Артём','Никита','Иван','Даниил','Егор','Кирилл','Роман','Виктория','Анастасия','Дарья','Мария','Екатерина','Полина','София','Ксения','Алина','Валерия'];
-    const lastInitials = ['А.','Б.','В.','Г.','Д.','Е.','Ж.','З.','И.','К.','Л.','М.','Н.','О.','П.','Р.','С.','Т.','У.','Ф.','Х.','Ч.','Ш.','Э.','Ю.'];
-    const profileLetters = ['А','Б','В','Г','Д','Е','К','Л','М','Н','О','П','Р','С','Т','Ф','Э','Ю'];
-    const selfInitialsList = ['АК','ДМ','МС','АВ','НК','ИР','ДС','ЕЛ','КП','РН','ВШ','АГ','ДБ','МТ','ЕК','ПФ'];
+    const maleProfilesByLetter = {
+        'А': ['АС','АК','АМ','АП','АН'],
+        'Б': ['БС','БК','БМ','БВ','БР'],
+        'В': ['ВС','ВК','ВМ','ВН','ВП'],
+        'Г': ['ГС','ГК','ГМ','ГВ','ГР'],
+        'Д': ['ДС','ДК','ДМ','ДВ','ДН'],
+        'Е': ['ЕС','ЕК','ЕМ','ЕВ','ЕР'],
+        'И': ['ИС','ИК','ИМ','ИВ','ИН'],
+        'К': ['КС','КМ','КВ','КР','КН'],
+        'Л': ['ЛС','ЛК','ЛМ','ЛВ','ЛР'],
+        'М': ['МС','МК','МВ','МР','МН'],
+        'Н': ['НС','НК','НМ','НВ','НР'],
+        'О': ['ОС','ОК','ОМ','ОВ','ОР'],
+        'П': ['ПС','ПК','ПМ','ПВ','ПР'],
+        'Р': ['РС','РК','РМ','РВ','РН'],
+        'С': ['СШ','СК','СМ','СВ','СР'],
+        'Т': ['ТС','ТК','ТМ','ТВ','ТР'],
+        'Ф': ['ФС','ФК','ФМ','ФВ','ФР'],
+        'Ю': ['ЮС','ЮК','ЮМ','ЮВ','ЮР']
+    };
+    const profileLetters = Object.keys(maleProfilesByLetter);
+
+    const maleFirstNames = ['Александр','Дмитрий','Максим','Артём','Никита','Иван','Даниил','Егор','Кирилл','Роман','Сергей','Андрей','Павел','Алексей','Михаил'];
+    const maleLastInitials = ['А.','Б.','В.','Г.','Д.','Е.','Ж.','З.','И.','К.','Л.','М.','Н.','О.','П.','Р.','С.','Т.','У.','Ф.','Х.','Ч.','Ш.','Э.','Ю.'];
 
     let operationsData = [];
     let currentBalanceNum = 1450;
@@ -693,6 +713,12 @@
         }
         return next;
     }
+    function pickMaleProfile(prevLetter = '') {
+        const letter = pickRandomExcept(profileLetters, prevLetter);
+        const candidates = maleProfilesByLetter[letter] || ['СШ'];
+        const initials = pickRandomExcept(candidates, selfInitials);
+        return { letter, initials };
+    }
     function formatRub(val, showKopecks = false) {
         if (showKopecks && !Number.isInteger(val)) {
             const [i, d] = val.toFixed(2).split('.');
@@ -757,7 +783,7 @@
                     });
                 } else {
                     const pType = Math.random() < 0.5 ? 'income' : 'transfer';
-                    const fullName = `${firstNames[randInt(0, firstNames.length-1)]} ${lastInitials[randInt(0, lastInitials.length-1)]}`;
+                    const fullName = `${maleFirstNames[randInt(0, maleFirstNames.length-1)]} ${maleLastInitials[randInt(0, maleLastInitials.length-1)]}`;
                     const parts = fullName.split(' ');
                     const initials = parts[0][0] + parts[1][0];
                     dayList.push({
@@ -791,6 +817,11 @@
         const chipEl = document.getElementById('opsMonthChip');
         if (chipEl) chipEl.textContent = monthsNom[new Date().getMonth()];
 
+        const candidates = maleProfilesByLetter[topAvatarLetter] || ['СШ'];
+        if (!candidates.includes(selfInitials) || !selfInitials.startsWith(topAvatarLetter)) {
+            selfInitials = candidates[0];
+        }
+
         const topAvatarEl = document.getElementById('topAvatarLetter');
         if (topAvatarEl) topAvatarEl.textContent = topAvatarLetter;
         const selfAvatarEl = document.getElementById('selfInitialsAvatar');
@@ -814,8 +845,9 @@
         currentMonthLabel = monthsGen[new Date().getMonth()];
         currentBalanceNum = randInt(300, 4000);
         currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
-        topAvatarLetter = pickRandomExcept(profileLetters, topAvatarLetter);
-        selfInitials = pickRandomExcept(selfInitialsList, selfInitials);
+        const nextProfile = pickMaleProfile(topAvatarLetter);
+        topAvatarLetter = nextProfile.letter;
+        selfInitials = nextProfile.initials;
         operationsData = generateOperations();
         activeFareOp = null;
         saveState();
@@ -836,18 +868,22 @@
                     const s = JSON.parse(raw);
                     currentBalanceNum = typeof s.balance === 'number' ? s.balance : frozen.balance;
                     currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : frozen.cashback;
-                    topAvatarLetter = s.topAvatarLetter || pickRandomExcept(profileLetters, '');
-                    selfInitials = s.selfInitials || pickRandomExcept(selfInitialsList, '');
+                    const p = pickMaleProfile(s.topAvatarLetter || '');
+                    topAvatarLetter = p.letter;
+                    selfInitials = p.initials;
                     operationsData = Array.isArray(s.operations) ? s.operations : (frozen.operations || []);
+                    saveState();
                     applyStateToUI();
                     return;
                 }
             } catch (e) {}
             currentBalanceNum = frozen.balance;
             currentCashbackNum = frozen.cashback;
-            topAvatarLetter = pickRandomExcept(profileLetters, '');
-            selfInitials = pickRandomExcept(selfInitialsList, '');
+            const p = pickMaleProfile('');
+            topAvatarLetter = p.letter;
+            selfInitials = p.initials;
             operationsData = frozen.operations || [];
+            saveState();
             applyStateToUI();
             return;
         }
@@ -858,8 +894,9 @@
                 const s = JSON.parse(raw);
                 currentBalanceNum = typeof s.balance === 'number' ? s.balance : randInt(300, 4000);
                 currentCashbackNum = typeof s.cashback === 'number' ? s.cashback : 0;
-                topAvatarLetter = pickRandomExcept(profileLetters, s.topAvatarLetter || '');
-                selfInitials = pickRandomExcept(selfInitialsList, s.selfInitials || '');
+                const p = pickMaleProfile(s.topAvatarLetter || '');
+                topAvatarLetter = p.letter;
+                selfInitials = p.initials;
                 operationsData = Array.isArray(s.operations) ? s.operations : [];
                 if (operationsData.length > 0) {
                     saveState();
@@ -871,8 +908,9 @@
 
         currentBalanceNum = randInt(300, 4000);
         currentCashbackNum = Math.random() > 0.4 ? randInt(12, 185) : 0;
-        topAvatarLetter = pickRandomExcept(profileLetters, '');
-        selfInitials = pickRandomExcept(selfInitialsList, '');
+        const p = pickMaleProfile('');
+        topAvatarLetter = p.letter;
+        selfInitials = p.initials;
         operationsData = generateOperations();
         saveState();
         applyStateToUI();
